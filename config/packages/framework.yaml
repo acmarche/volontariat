@@ -8,6 +8,11 @@ framework:
     #esi: true
     #fragments: true
 
+    # Wrong-method requests (often bots) answer 405; don't log them as errors
+    exceptions:
+        Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException:
+            log_level: info
+
 when@test:
     framework:
         test: true

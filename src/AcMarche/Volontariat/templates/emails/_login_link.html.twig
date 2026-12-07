@@ -1,0 +1,31 @@
+{% extends '@Volontariat/emails/basic.html.twig' %}
+{% block content %}
+
+    <div class="divide-y divide-gray-200 overflow-hidden rounded-lg bg-white shadow prose prose-slate">
+        <div class="px-4 py-5 sm:px-6">
+            <h2 class="text-lg text-green-default font-bold">Votre lien de connexion</h2>
+        </div>
+        <div class="px-4 py-5 sm:p-6">
+
+            <p class="mb-3">
+                Vous avez demandé un lien pour vous connecter à la plate-forme du volontariat.<br/>
+                Cliquez sur le lien ci-dessous pour être connecté directement, sans mot de passe.
+            </p>
+
+            <p class="my-5">
+                <a href="{{ absolute_url(path('volontariat_token_show', {'value': token})) }}"
+                   class="text-rose-400 hover:text-red-200">
+                    Me connecter à mon compte {{ user.getUserIdentifier }}
+                </a>
+            </p>
+
+            <p class="mb-3 text-sm text-gray-500">
+                Ce lien est valable jusqu'au {{ expireAt|date('d/m/Y') }}.<br/>
+                Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer ce message.
+            </p>
+
+            {% include '@Volontariat/emails/_footer.html.twig' %}
+
+        </div>
+    </div>
+{% endblock %}

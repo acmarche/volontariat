@@ -12,6 +12,11 @@ return static function (ContainerConfigurator $containerConfigurator): void {
                 'limit' => 15,
                 'interval' => '60 minutes',
             ],
+            'login_link' => [
+                'policy' => 'sliding_window',
+                'limit' => 5,
+                'interval' => '15 minutes',
+            ],
         ],
     ]);
 };

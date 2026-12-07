@@ -4,6 +4,7 @@ namespace AcMarche\Volontariat\Mailer;
 
 use AcMarche\Volontariat\Entity\Association;
 use AcMarche\Volontariat\Entity\Volontaire;
+use DateTimeInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
@@ -84,6 +85,29 @@ class MailerSecurity
                 array_merge($this->defaultParams(), [
                     'user' => $user,
                     'token' => $tokenValue,
+                ])
+            );
+
+        $this->mailer->send($templatedEmail);
+    }
+
+    /**
+     * Lien de connexion automatique demandé depuis la page de login.
+     *
+     * @throws TransportExceptionInterface
+     */
+    public function sendLoginLink(UserInterface $user, string $tokenValue, DateTimeInterface $expireAt): void
+    {
+        $templatedEmail = (new TemplatedEmail())
+            ->from($this->from)
+            ->to(new Address($user->getUserIdentifier()))
+            ->subject('Votre lien de connexion à la plate-forme du volontariat')
+            ->htmlTemplate('@Volontariat/emails/_login_link.html.twig')
+            ->context(
+                array_merge($this->defaultParams(), [
+                    'user' => $user,
+                    'token' => $tokenValue,
+                    'expireAt' => $expireAt,
                 ])
             );
 

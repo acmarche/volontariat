@@ -97,6 +97,46 @@
                         Me connecter
                     </button>
                 </form>
+
+                <div class="relative my-6">
+                    <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                        <div class="w-full border-t border-gray-200"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="bg-white px-3 text-gray-500">ou sans mot de passe</span>
+                    </div>
+                </div>
+
+                <form class="space-y-4" action="{{ path('app_login_link_request') }}" method="POST">
+                    <p class="text-sm text-gray-600">
+                        Recevez par courriel un lien qui vous connecte directement à votre compte.
+                    </p>
+                    <div>
+                        <label for="login-link-email" class="block text-sm font-medium text-gray-700 mb-1">Courriel</label>
+                        <div class="relative">
+                            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <input id="login-link-email" name="email" type="email" autocomplete="email"
+                                   value="{{ last_username }}" required
+                                   placeholder="vous@exemple.be"
+                                   class="block w-full rounded-lg border-0 py-2.5 pl-10 pr-4 text-gray-900 ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-emerald-600 sm:text-sm sm:leading-6">
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('login_link') }}">
+                    <button type="submit"
+                            class="flex w-full justify-center items-center rounded-full bg-white py-3 px-4 font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600 shadow-sm hover:bg-emerald-50 transition-all">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                        </svg>
+                        M'envoyer un lien de connexion
+                    </button>
+                </form>
             </div>
 
             <div class="mt-8 text-center">

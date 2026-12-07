@@ -1,0 +1,88 @@
+{#
+    Native browser text-to-speech (Web Speech API).
+    Optional variable: target (CSS selector of the element to read, default '#maincontent').
+    Elements marked with data-tts-skip are not read.
+#}
+<div data-tts-skip
+     class="my-3"
+     x-data="{
+        target: '{{ target|default('#maincontent')|e('js') }}',
+        supported: 'speechSynthesis' in window,
+        state: 'idle',
+        queue: [],
+        collect(node, parts) {
+            if (node.nodeType === Node.TEXT_NODE) { parts.push(node.textContent); return; }
+            if (node.nodeType !== Node.ELEMENT_NODE) return;
+            if (node.hasAttribute('data-tts-skip') || ['SCRIPT','STYLE','NOSCRIPT','TEMPLATE'].includes(node.tagName)) return;
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden') return;
+            const block = !style.display.startsWith('inline');
+            if (block) parts.push('\n');
+            node.childNodes.forEach(child => this.collect(child, parts));
+            if (block) parts.push('\n');
+        },
+        chunks() {
+            const root = document.querySelector(this.target);
+            if (!root) return [];
+            const parts = [];
+            this.collect(root, parts);
+            const text = parts.join('').replace(/[ \t ]+/g, ' ');
+            {# Chrome stops long utterances after ~15s: speak sentence by sentence #}
+            return text.split(/\n+|(?<=[.!?;:])\s+/).map(s => s.trim()).filter(s => s.length > 0);
+        },
+        voice() {
+            const voices = speechSynthesis.getVoices();
+            return voices.find(v => v.lang === 'fr-BE') || voices.find(v => v.lang.startsWith('fr')) || null;
+        },
+        next() {
+            if (this.state === 'idle') return;
+            const sentence = this.queue.shift();
+            if (sentence === undefined) { this.state = 'idle'; return; }
+            const utterance = new SpeechSynthesisUtterance(sentence);
+            utterance.lang = 'fr-FR';
+            const voice = this.voice();
+            if (voice) utterance.voice = voice;
+            utterance.onend = () => this.next();
+            utterance.onerror = (e) => { if (e.error !== 'interrupted' && e.error !== 'canceled') this.next(); };
+            speechSynthesis.speak(utterance);
+        },
+        play() {
+            if (this.state === 'paused') { speechSynthesis.resume(); this.state = 'playing'; return; }
+            speechSynthesis.cancel();
+            this.queue = this.chunks();
+            this.state = 'playing';
+            this.next();
+        },
+        pause() { speechSynthesis.pause(); this.state = 'paused'; },
+        stop() { this.state = 'idle'; this.queue = []; speechSynthesis.cancel(); }
+     }"
+     x-show="supported"
+     x-cloak
+     @beforeunload.window="stop()">
+    <div class="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 shadow-sm ring-1 ring-inset ring-gray-300">
+        <button type="button"
+                x-show="state !== 'playing'"
+                @click="play()"
+                class="inline-flex items-center gap-1 rounded px-2 py-1 font-semibold text-gray-900 hover:bg-gray-50"
+                title="Écouter le texte avec la synthèse vocale de votre navigateur">
+            <i class="ti ti-volume" aria-hidden="true"></i>
+            <span x-text="state === 'paused' ? 'Reprendre' : 'Écouter'">Écouter</span>
+        </button>
+        <button type="button"
+                x-show="state === 'playing'"
+                @click="pause()"
+                class="inline-flex items-center gap-1 rounded px-2 py-1 font-semibold text-gray-900 hover:bg-gray-50"
+                title="Mettre la lecture en pause">
+            <i class="ti ti-player-pause" aria-hidden="true"></i>
+            <span>Pause</span>
+        </button>
+        <button type="button"
+                x-show="state !== 'idle'"
+                @click="stop()"
+                class="inline-flex items-center gap-1 rounded px-2 py-1 font-semibold text-gray-900 hover:bg-gray-50"
+                title="Arrêter la lecture">
+            <i class="ti ti-player-stop" aria-hidden="true"></i>
+            <span>Arrêter</span>
+        </button>
+    </div>
+</div>
